@@ -102,31 +102,15 @@ func (s *Server) Serve(w dns.ResponseWriter, req *dns.Msg) {
 	}
 	//s.normalizeRequest(req)
 
-	lookupRetChnGfw := make(chan *LookupResult)
-	go func() {
-		ret, err := s.lookupChnGfw(reqDomain, req, logger, start)
-		if err != nil {
-			lookupRetChnGfw <- nil
-			logger.WithError(err).Error("query error")
-			return
-		}
-		lookupRetChnGfw <- ret
-	}()
-
-	if len(s.DNSAdBlockServers) > 0 {
-		adBlockResult, err := s.lookupAdBlock(req)
-		if err == nil && adBlockResult != nil && s.DNSAdBlockJudge.IsAdBlockReply(adBlockResult.reply) {
-			lookupRet = adBlockResult
-			return
-		} else if err != nil {
-			logger.WithError(err).Error("query error")
-		}
+	ret, err := s.lookupChnGfw(reqDomain, req, logger)
+	if err != nil {
+		logger.WithError(err).Error("query error")
+		return
 	}
-
-	lookupRet = <-lookupRetChnGfw
+	lookupRet = ret
 }
 
-func (s *Server) lookupChnGfw(reqDomain string, req *dns.Msg, logger *logrus.Entry, start time.Time) (*LookupResult, error) {
+func (s *Server) lookupChnGfw(reqDomain string, req *dns.Msg, logger *logrus.Entry) (*LookupResult, error) {
 	//国内域名直接走国内dns
 	if s.chnDomainMatcher.IsMatch(reqDomain) {
 		return lookupInServers(req, s.DNSChinaServers, time.Second*2, s.lookup)
@@ -177,10 +161,6 @@ func (s *Server) lookupChnGfw(reqDomain string, req *dns.Msg, logger *logrus.Ent
 	case <-time.After(time.Second * 3):
 		return nil, errors.New("lookup abroad dns timeout")
 	}
-}
-
-func (s *Server) lookupAdBlock(req *dns.Msg) (*LookupResult, error) {
-	return lookupInServers(req, s.DNSAdBlockServers, time.Millisecond*50, s.lookup)
 }
 
 // 查找自定义域名

@@ -53,29 +53,6 @@ func getIPType(ip string) IPType {
 	return IPInvalid
 }
 
-func IsInArray[T comparable](elem T, arr []T) bool {
-	return FindIndex(arr, elem) >= 0
-}
-
-func FindIndex[T comparable](arr []T, elem T) int {
-	for i, v := range arr {
-		if v == elem {
-			return i
-		}
-	}
-	return -1
-}
-
-func IsContains(s string, substrs []string) bool {
-	for _, v := range substrs {
-		if strings.Contains(s, v) {
-			return true
-		}
-	}
-
-	return false
-}
-
 func replyIP(reply *dns.Msg) []net.IP {
 	var ip []net.IP
 	for _, rr := range reply.Answer {

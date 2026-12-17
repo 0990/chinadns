@@ -7,7 +7,6 @@
 * 支持自定义域名解析
 * 支持海外dns屏蔽ipv4或ipv6解析
 * 支持海外dns使用socks5代理
-* 支持广告过滤
 
 ## 配置
 ```json
@@ -24,8 +23,6 @@
     "8.8.8.8"
   ],
   "dns-abroad-proxy": "",
-  "dns-adblock": [],
-  "dns-adblock-reply": [],
   "chn_ip": [
     "chnroute.txt",
     "chnroute6.txt"
@@ -64,8 +61,6 @@ protocol支持udp,tcp,doh(dns over http)
 国外dns代理，格式为socks5://x.x.x.x:port,目前只支持socks5代理
 #### chn_ip
 国内ip列表文件，用于原理步骤3中判定是否为国外ip所用
-
-### [广告过滤](doc/adblock.md)
 
 ## Thanks
 [cherrot/gochinadns](https://github.com/cherrot/gochinadns)  

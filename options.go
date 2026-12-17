@@ -21,12 +21,10 @@ type serverOptions struct {
 
 	Domain2IP sync.Map
 
-	DNSChinaServers   resolverList // DNS servers which can be trusted
-	DNSAbroadServers  resolverList // DNS servers which may return polluted results
-	DNSAdBlockServers resolverList // DNS servers which block ads
+	DNSChinaServers  resolverList // DNS servers which can be trusted
+	DNSAbroadServers resolverList // DNS servers which may return polluted results
 
-	DNSAbroadAttr   []DomainAttr
-	DNSAdBlockJudge *AdBlockJudge
+	DNSAbroadAttr []DomainAttr
 
 	ChinaCIDR cidranger.Ranger
 
@@ -36,8 +34,7 @@ type serverOptions struct {
 
 func newServerOptions() *serverOptions {
 	return &serverOptions{
-		Listen:          "[::]:53",
-		DNSAdBlockJudge: NewAdBlockJudge(nil),
+		Listen: "[::]:53",
 	}
 }
 
@@ -78,7 +75,7 @@ func WithDNSAboardAttr(attr string) ServerOption {
 	}
 }
 
-func WithDNS(dnsChina, dnsAbroad []string, dnsAdBlock []string) ServerOption {
+func WithDNS(dnsChina, dnsAbroad []string) ServerOption {
 	return func(o *serverOptions) error {
 		for _, schema := range dnsChina {
 			newResolver, err := ParseResolver(schema, false)
@@ -96,21 +93,6 @@ func WithDNS(dnsChina, dnsAbroad []string, dnsAdBlock []string) ServerOption {
 			o.DNSAbroadServers = uniqueAppendResolver(o.DNSAbroadServers, newResolver)
 		}
 
-		for _, schema := range dnsAdBlock {
-			newResolver, err := ParseResolver(schema, false)
-			if err != nil {
-				return err
-			}
-			o.DNSAdBlockServers = uniqueAppendResolver(o.DNSAdBlockServers, newResolver)
-		}
-
-		return nil
-	}
-}
-
-func WithAdBlockReply(adBlockReply []string) ServerOption {
-	return func(o *serverOptions) error {
-		o.DNSAdBlockJudge = NewAdBlockJudge(adBlockReply)
 		return nil
 	}
 }

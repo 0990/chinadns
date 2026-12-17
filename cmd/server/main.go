@@ -93,10 +93,9 @@ func main() {
 	sopts := []chinadns.ServerOption{
 		chinadns.WithListenAddr(cfg.Listen),
 		chinadns.WithCacheExpireSec(cfg.CacheExpireSec),
-		chinadns.WithDNS(cfg.DNSChina, cfg.DNSAbroad, cfg.DNSAdBlock),
+		chinadns.WithDNS(cfg.DNSChina, cfg.DNSAbroad),
 		chinadns.WithDomain2IP(cfg.Domain2IP),
 		chinadns.WithDNSAboardAttr(cfg.DNSAbroadAttr),
-		chinadns.WithAdBlockReply(cfg.DNSAdBlockReply),
 		chinadns.WithCHNFile(cfg.ChnIP),
 		chinadns.WithChnDomain(cfg.ChnDomain),
 		chinadns.WithGfwDomain(cfg.GfwDomain),
